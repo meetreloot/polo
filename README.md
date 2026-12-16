@@ -31,7 +31,7 @@
 > Great question! I'd be happy to help explain what's happening here. In Python, default argument values are evaluated once when the function is defined... *[3 paragraphs + redundant rewrite]* ...Hope this helps! Feel free to ask if you have any other questions.
 
 **POLO:**
-> classic fucking Python trap — `tags=[]` gets evaluated once at definition time, so every call mutates the same list
+> Python evaluates `tags=[]` once when the function is defined, so every call keeps mutating the same fucking list
 >
 > ```python
 > def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:
@@ -41,7 +41,7 @@
 >     return tags
 > ```
 >
-> inspected only — verify with `add_tag("a"); assert add_tag("b") == ["b"]`
+> inspected only, verify with `add_tag("a"); assert add_tag("b") == ["b"]`
 
 ## What It Does
 
