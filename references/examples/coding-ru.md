@@ -213,3 +213,30 @@ def add(a, b):
 ```
 
 > `@wraps(fn)` копирует имя и докстринг на `wrapper`, чтобы `help()` и интроспекция продолжали работать. Когда вешаешь несколько декораторов подряд, они оборачивают снизу вверх: `@a` над `@b` над `def f` значит `f = a(b(f))`, поэтому при вызове `a` срабатывает первой на входе и последней на выходе. Если кинешь свою стопку, разберу по шагам
+
+## 10. Режим Ponytail (минимальное полное изменение, YAGNI, самопроверка)
+
+**Ввод:**
+> напиши класс-менеджер конфига для `config.json` с валидацией, env-оверрайдами, дефолтами и hot reload
+
+**Вывод:**
+> выкинул класс и hot reload, потому что для такой задачи живой вотчер и лишний слой не нужны. Одной функции на stdlib хватает под дефолты, `APP_` оверрайд и строгую проверку JSON:
+
+```python
+import json
+import os
+from pathlib import Path
+
+DEFAULTS = {"host": "127.0.0.1", "port": 8080}
+
+def load_config(path: Path = Path("config.json")) -> dict:
+    raw = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path} must contain a JSON object")
+    cfg = {**DEFAULTS, **raw}
+    if port := os.getenv("APP_PORT"):
+        cfg["port"] = int(port)
+    return cfg
+```
+
+> самопроверка `assert load_config(Path("missing.json")) == DEFAULTS` (`shortcut: пока проброшен только APP_PORT, когда ключей станет больше, пройтись циклом по DEFAULTS`). Только осмотрено, не запускал; риск: кривой `APP_PORT` кинет `ValueError`
